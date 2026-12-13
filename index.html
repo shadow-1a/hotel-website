@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOTEL PALAIS — Luxury Hospitality</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #0c0a09;
+      --text-light: #ffffff;
+      --text-muted: #e7e5e4;
+      --accent-gold: #fde68a;
+      --accent-ivory: #fef3c7;
+      --glass-bg: rgba(12, 10, 9, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.16);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= HERO STAGE ================= */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 700px;
+      overflow: hidden;
+      perspective: 1200px;
+      user-select: none;
+    }
+
+    .stage-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity;
+    }
+
+    .stage-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* PHASE 3 & 4: Front Facade Entrance & Ambient Breathing */
+    .layer-front {
+      z-index: 1;
+      opacity: 0;
+      transform: scale(1.24) translate3d(0, 4%, 0);
+      animation:
+        frontApproach 4.5s cubic-bezier(0.16, 1, 0.3, 1) 2.3s forwards,
+        frontFadeIn 1.8s cubic-bezier(0.22, 1, 0.36, 1) 2.5s forwards,
+        ambientBreathe 20s linear 6.8s infinite alternate;
+    }
+
+    /* PHASE 1 & 2: Aerial Drone Descent */
+    .layer-aerial {
+      z-index: 2;
+      opacity: 1;
+      transform-origin: 50% 62%;
+      transform: scale(1.02) translate3d(0, 0, 0) rotateX(0deg);
+      pointer-events: none;
+      animation:
+        aerialDescent 4.4s cubic-bezier(0.25, 0.1, 0.25, 1) 0s forwards,
+        aerialFadeOut 1.7s ease-in-out 2.6s forwards;
+    }
+
+    /* Atmospheric Radial Vignette during Perspective Shift */
+    .vignette-pulse {
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 45%, rgba(12, 10, 9, 0.78) 100%);
+      opacity: 0.38;
+      animation: vignetteFade 2.2s ease-out 2.8s forwards;
+    }
+
+    /* Top & Bottom Legibility Scrims (Preserves Center Architecture) */
+    .scrim-top {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 140px;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+    }
+
+    .scrim-bottom {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 320px;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+    }
+
+    /* ================= KEYFRAMES ================= */
+    @keyframes aerialDescent {
+      0% {
+        transform: scale(1.02) translate3d(0, 0%, 0) rotateX(0deg);
+      }
+      100% {
+        transform: scale(1.65) translate3d(0, 14%, 0) rotateX(14deg);
+      }
+    }
+
+    @keyframes aerialFadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    @keyframes frontApproach {
+      0% {
+        transform: scale(1.24) translate3d(0, 4%, 0);
+      }
+      100% {
+        transform: scale(1) translate3d(0, 0%, 0);
+      }
+    }
+
+    @keyframes frontFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes ambientBreathe {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.04); }
+    }
+
+    @keyframes vignetteFade {
+      0% { opacity: 0.38; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes uiReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes navReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ================= NAVIGATION ================= */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      height: 80px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      animation: navReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 4.4s forwards;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-gold);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-nav {
+      padding: 0.65rem 1.3rem;
+      border: 1px solid rgba(253, 230, 138, 0.7);
+      background: rgba(12, 10, 9, 0.45);
+      color: var(--accent-ivory);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.25s ease;
+    }
+
+    .btn-nav:hover {
+      background: var(--accent-ivory);
+      color: var(--bg-dark);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: rgba(12, 10, 9, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1.5rem 2rem 2rem;
+      gap: 1.1rem;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    /* ================= HERO CONTENT & BOOKING BAR ================= */
+    .hero-foreground {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem 2.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      opacity: 0;
+      animation: uiReveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) 4.5s forwards;
+    }
+
+    .hero-copy {
+      max-width: 640px;
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 0.75rem;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: 0.92rem;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn-primary {
+      padding: 0.85rem 1.6rem;
+      background: var(--text-light);
+      color: var(--bg-dark);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-ivory);
+    }
+
+    .btn-secondary {
+      padding: 0.85rem 1.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(4px);
+      color: var(--text-light);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ================= BOOKING INTERFACE ================= */
+    .booking-bar {
+      width: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 1.15fr;
+      gap: 1.25rem;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-subtle);
+      padding-right: 1.25rem;
+    }
+
+    .field-group:nth-child(4) {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .field-group label {
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #a8a29e;
+      margin-bottom: 0.45rem;
+    }
+
+    .field-group input,
+    .field-group select {
+      background: transparent;
+      border: none;
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 300;
+      outline: none;
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .field-group select option {
+      background: #1c1917;
+      color: #ffffff;
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 44px;
+      background: var(--accent-ivory);
+      color: var(--bg-dark);
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .btn-submit:hover {
+      background: #ffffff;
+    }
+
+    .booking-feedback {
+      display: none;
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .booking-feedback.active {
+      display: flex;
+    }
+
+    .dismiss-btn {
+      background: none;
+      border: none;
+      color: #a8a29e;
+      text-decoration: underline;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* ================= ACCESSIBILITY (REDUCED MOTION) ================= */
+    @media (prefers-reduced-motion: reduce) {
+      .layer-aerial, .vignette-pulse {
+        display: none !important;
+      }
+      .layer-front, .navbar, .hero-foreground {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* ================= RESPONSIVE BREAKPOINTS ================= */
+    @media (max-width: 1024px) {
+      .nav-links {
+        display: none;
+      }
+      .menu-toggle {
+        display: block;
+      }
+      .booking-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .field-group {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding-right: 0;
+        padding-bottom: 0.75rem;
+      }
+      .btn-submit {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-container, .hero-foreground {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+      .btn-nav {
+        display: none;
+      }
+      .booking-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-submit {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TRANSPARENT LUXURY NAVIGATION -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand">HOTEL PALAIS</a>
+
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#accommodation">Accommodation</a></li>
+        <li><a href="#dining">Dining</a></li>
+        <li><a href="#experiences">Experiences</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#booking-form" class="btn-nav">Book Now</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">&#9776;</button>
+      </div>
+    </div>
+
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+      <a href="#">Home</a>
+      <a href="#accommodation">Accommodation</a>
+      <a href="#dining">Dining</a>
+      <a href="#experiences">Experiences</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#booking-form" style="color: #fde68a; font-weight: 600;">Book Now</a>
+    </nav>
+  </header>
+
+  <!-- CINEMATIC AERIAL-TO-FRONT HERO -->
+  <main class="hero">
+    <!-- Layer 1: Front Facade (Final View) -->
+    <div class="stage-layer layer-front">
+      <img src="front.jpg" alt="Hotel Palais Front Facade and Grand Entrance" />
+    </div>
+
+    <!-- Layer 2: Aerial Top-Down View (Opening Descent) -->
+    <div class="stage-layer layer-aerial">
+      <img src="aerial.jpg" alt="Aerial Drone View of Hotel Palais" />
+    </div>
+
+    <!-- Atmospheric Depth & Legibility Overlays -->
+    <div class="stage-layer vignette-pulse"></div>
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <!-- Editorial Headline & Booking Interface -->
+    <div class="hero-foreground">
+      <div class="hero-copy">
+        <p class="eyebrow">Paris &bull; Place Vend&ocirc;me</p>
+        <h1 class="hero-title">AN EXPERIENCE BEYOND ORDINARY</h1>
+        <p class="hero-subtitle">
+          Discover exceptional hospitality, timeless elegance and unforgettable stays.
+        </p>
+        <div class="hero-cta-group">
+          <a href="#accommodation" class="btn-primary">Explore Rooms</a>
+          <a href="#booking-form" class="btn-secondary">Book Your Stay</a>
+        </div>
+      </div>
+
+      <!-- Functional Booking Search Bar -->
+      <form class="booking-bar" id="booking-form">
+        <div class="booking-grid">
+          <div class="field-group">
+            <label for="checkin">Check-In</label>
+            <input type="date" id="checkin" required />
+          </div>
+
+          <div class="field-group">
+            <label for="checkout">Check-Out</label>
+            <input type="date" id="checkout" required />
+          </div>
+
+          <div class="field-group">
+            <label for="guests">Guests</label>
+            <select id="guests">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5">5 Guests</option>
+              <option value="6">6 Guests</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="rooms">Rooms</label>
+            <select id="rooms">
+              <option value="1" selected>1 Suite / Room</option>
+              <option value="2">2 Suites / Rooms</option>
+              <option value="3">3 Suites / Rooms</option>
+              <option value="4">4 Suites / Rooms</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-submit">Check Availability</button>
+        </div>
+
+        <div class="booking-feedback" id="bookingFeedback">
+          <span id="feedbackText"></span>
+          <button type="button" class="dismiss-btn" id="dismissFeedback">Dismiss</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // Initialize default check-in (today) and check-out (tomorrow) dates
+    const checkinInput = document.getElementById('checkin');
+    const checkoutInput = document.getElementById('checkout');
+
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const formatDate = (date) => date.toISOString().split('T')[0];
+
+    checkinInput.value = formatDate(today);
+    checkinInput.min = formatDate(today);
+    checkoutInput.value = formatDate(tomorrow);
+    checkoutInput.min = formatDate(tomorrow);
+
+    checkinInput.addEventListener('change', () => {
+      const selectedIn = new Date(checkinInput.value);
+      const nextDay = new Date(selectedIn);
+      nextDay.setDate(selectedIn.getDate() + 1);
+      checkoutInput.min = formatDate(nextDay);
+      if (checkoutInput.value <= checkinInput.value) {
+        checkoutInput.value = formatDate(nextDay);
+      }
+    });
+
+    // Mobile Menu Toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    menuToggle.addEventListener('click', () => {
+      mobileDrawer.classList.toggle('open');
+    });
+
+    // Booking Search Handler
+    const bookingForm = document.getElementById('booking-form');
+    const bookingFeedback = document.getElementById('bookingFeedback');
+    const feedbackText = document.getElementById('feedbackText');
+    const dismissFeedback = document.getElementById('dismissFeedback');
+
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const guests = document.getElementById('guests').value;
+      const rooms = document.getElementById('rooms').value;
+      feedbackText.textContent = `Checking suite availability for ${guests} Guest(s), ${rooms} Room(s) from ${checkinInput.value} to ${checkoutInput.value}...`;
+      bookingFeedback.classList.add('active');
+    });
+
+    dismissFeedback.addEventListener('click', () => {
+      bookingFeedback.classList.remove('active');
+    });
+  </script>
+</body>
+</html>
